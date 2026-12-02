@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-02T05:32:57Z",
+  "harness": {
+    "name": "aitchwhy-ple",
+    "model_api": "google-cloud/gemini-4-hydrogen",
+    "tree": "e3f79a8912d833496921b569fdeacc815659de7348033d4e7e4451e0ae39a3bd",
+    "files": {
+      ".gitignore": "100644 622d0b27028f290fdddc848f8c51aca824b846c7",
+      "AGENTS.md": "100644 25352486aa25e3f5398a58a2e26f08c572ab1087",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 4fa7befda25a533134daf54357200a88d448af2d",
+      "harness.py": "100644 44b2fe39a3846bfcb7414391a7f99fc7196a872e",
+      "package-lock.json": "100644 5dba6d2880e4966fca650af70db1c7345d14d20b",
+      "package.json": "100644 701346d5e2e0f3fe4eee265d535319c0b8f634c5",
+      "requirements.txt": "100644 7bc03d775075fc452cc88d8aa6292087dd8eec65",
+      "serve.py": "100644 a0b209c2c38dc8204a48d1eb9e48b123f646707f",
+      "submission.yaml": "100644 a679fc5c6b15ef131582261576ea847a8555c9d9",
+      "task-tools.ts": "100644 f0f8e7043d3d4c56e8c473b6af0686145706811b",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
+    },
+    "commit": "88a0b71cccb768ba82debabc94d073ac876ec95b",
+    "dirty": false
+  },
+  "tasks": {
+    "cooling-water-flush-plan": {
+      "run": "subset-20261201-2250",
+      "trial": "cooling-water-flush-plan__WLnf9Va",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "e3f79a8912d833496921b569fdeacc815659de7348033d4e7e4451e0ae39a3bd",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": [
+        {
+          "path": "trajectory.json",
+          "reason": "left out by the entrant: quotes task inputs (dataset terms)"
+        }
+      ]
+    },
+    "data-center-site-model": {
+      "run": "subset-20261201-2250",
+      "trial": "data-center-site-model__VqN2Ysu",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "e3f79a8912d833496921b569fdeacc815659de7348033d4e7e4451e0ae39a3bd",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "5a040aeb4e4852c4242d3df2a12a0285bc9fa357"
+      },
+      "final_message": "d347d0cbee1389f0ed7cecaebeba0602ec1bb44d",
+      "deleted": [],
+      "skipped": [
+        {
+          "path": "trajectory.json",
+          "reason": "left out by the entrant: quotes task inputs (dataset terms)"
+        }
+      ]
+    },
+    "frame-extension-method": {
+      "run": "subset-20261201-2250",
+      "trial": "frame-extension-method__FHY8gWf",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "e3f79a8912d833496921b569fdeacc815659de7348033d4e7e4451e0ae39a3bd",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": [
+        {
+          "path": "trajectory.json",
+          "reason": "left out by the entrant: quotes task inputs (dataset terms)"
+        }
+      ]
+    },
+    "heat-rejection-life-cycle-cost": {
+      "run": "subset-20261201-2250",
+      "trial": "heat-rejection-life-cycle-cost__zwhEjGQ",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "e3f79a8912d833496921b569fdeacc815659de7348033d4e7e4451e0ae39a3bd",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": [
+        {
+          "path": "trajectory.json",
+          "reason": "left out by the entrant: quotes task inputs (dataset terms)"
+        }
+      ]
+    }
+  }
+}
