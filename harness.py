@@ -36,9 +36,12 @@ import asyncio
 import json
 import os
 import pathlib
+import re
+import shlex
 import shutil
 import subprocess
 import tempfile
+import uuid
 from typing import Any
 
 import taskbridge
@@ -70,6 +73,145 @@ NOTE = (
     " check what you wrote. When you are done, reply with a short summary of"
     " what you delivered and where."
 )
+# A1 deliverable gate (aitchwhy-ple). In our v0 dev run every failure did real
+# work and then stopped (an empty model turn) before writing the file the
+# grader reads. Before the harness may finish, it checks the paths the
+# instruction names that did not exist when the task started, and sends any
+# that are still missing or unreadable back to the model in the same session.
+# It reads only the instruction and the task container, never grading files.
+GATE_ROUNDS = 4
+# do not start another round with less time than this left
+GATE_MIN_SEC = 240
+PATH_RE = re.compile(r"`([^`\s]{3,200})`")
+EXT_RE = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,5}$")
+GAP = (
+    "You stopped, but the task is not finished. The instruction names these"
+    " paths, and they are still missing or unreadable in the task container:\n"
+    "{gaps}\n\nRe-read the instruction's deliverable section, finish the work"
+    " and write every deliverable exactly where and in the format it asks"
+    " (for a zip, build it and list its contents to check). If a path above"
+    " is not a deliverable (an example, an input or a name the instruction"
+    " rules out), say so in one line. Then reply with a short summary of what"
+    " you delivered and where."
+)
+# One container-side check per entry: an absolute path; FIND::ROOT::NAME for
+# a relative name (any file under ROOT whose path ends with it); or
+# ZIP::NAME for a bare file name while a zip is a deliverable.
+CHECK = r"""
+import json, os, sys, zipfile
+def walk(root):
+    n = 0
+    for d, subs, files in os.walk(root):
+        subs[:] = [s for s in subs if s not in ("proc", "sys", "node_modules", ".git")]
+        for f in files:
+            n += 1
+            if n > 50000:
+                return
+            yield os.path.join(d, f)
+def verdict(p):
+    if not os.path.exists(p):
+        return "MISSING"
+    if os.path.isdir(p) or os.path.getsize(p) == 0:
+        return "EMPTY"
+    low = p.lower()
+    if low.endswith(".zip"):
+        with zipfile.ZipFile(p) as z:
+            if not z.namelist() or z.testzip() is not None:
+                return "BADZIP"
+    elif low.endswith(".json"):
+        json.load(open(p))
+    return "OK"
+for e in sys.argv[1:]:
+    try:
+        if e.startswith("FIND::"):
+            _, root, name = e.split("::", 2)
+            hits = [p for p in walk(root) if p.endswith("/" + name)]
+            print(verdict(hits[0]) if hits else "MISSING", e)
+        elif "::" in e:
+            z, name = e.split("::", 1)
+            if not os.path.exists(z):
+                print("MISSING", e); continue
+            with zipfile.ZipFile(z) as f:
+                hit = [i for i in f.infolist()
+                       if i.filename == name or i.filename.endswith("/" + name)]
+            print("OK" if hit and hit[0].file_size > 0 else "MISSING", e)
+        else:
+            print(verdict(e), e)
+    except Exception:
+        print("BAD", e)
+"""
+
+
+def named(instruction: str) -> list[str]:
+  """File names the instruction writes in backticks, as written."""
+  names = []
+  for raw in PATH_RE.findall(instruction):
+    p = raw.strip().rstrip(".,;:").removeprefix("./")
+    if any(c in p for c in "*?<>{}$|\\'\"") or p.startswith(
+        ("http:", "https:", "//")
+    ):
+      continue
+    if EXT_RE.search(p) and p not in names:
+      names.append(p)
+  return names[:40]
+
+
+async def deliverables(session: taskbridge.Session) -> list[str]:
+  """Check entries for files the instruction names that do not exist yet."""
+  names = named(session.instruction)
+  absolute = [n for n in names if n.startswith("/")]
+  find = {
+      n: f"FIND::{session.workdir}::{n}"
+      for n in names
+      if not n.startswith("/")
+      and not any(a.endswith("/" + n) for a in absolute)
+  }
+  status = await check_paths(session, absolute + list(find.values()))
+  if not status:
+    return []
+  # a name found at the start is an input, not a deliverable
+  out = [a for a in absolute if status.get(a) == "MISSING"]
+  zips = [a for a in out if a.lower().endswith(".zip")]
+  for n, e in find.items():
+    if status.get(e) != "MISSING":
+      continue
+    out.append(f"{zips[0]}::{n}" if zips and "/" not in n else e)
+  return out
+
+
+def shown(entry: str) -> str:
+  """An entry as the model should read it."""
+  if entry.startswith("FIND::"):
+    return entry.split("::", 2)[2]
+  if "::" in entry:
+    z, name = entry.split("::", 1)
+    return f"{name} (inside {z})"
+  return entry
+
+
+async def check_paths(
+    session: taskbridge.Session, paths: list[str]
+) -> dict[str, str]:
+  """Returns {entry: OK|MISSING|EMPTY|BAD|BADZIP} from the task container."""
+  if not paths:
+    return {}
+  args = " ".join(shlex.quote(p) for p in paths)
+  cmd = (
+      f"if command -v python3 >/dev/null; then python3 -c {shlex.quote(CHECK)}"
+      f" {args}; else for p in {args}; do if [ -s \"$p\" ]; then echo OK"
+      " \"$p\"; elif [ -e \"$p\" ]; then echo EMPTY \"$p\"; else echo MISSING"
+      ' "$p"; fi; done; fi'
+  )
+  try:
+    result = await session.exec(cmd, timeout_sec=60)
+  except Exception:  # pylint: disable=broad-except
+    return {}
+  status = {}
+  for line in (result.get("output") or "").splitlines():
+    word, _, path = line.partition(" ")
+    if path in paths:
+      status[path] = word
+  return status
 
 
 def provider() -> tuple[str, dict[str, Any]]:
@@ -263,12 +405,20 @@ async def solve(session: taskbridge.Session) -> str:
       name, model = await asyncio.to_thread(
           configure, agent_dir, relay, session, env
       )
+      # A1: paths the instruction names that do not exist yet are the
+      # candidate deliverables (inputs already exist).
+      wanted = await deliverables(session)
+      await session.log(f"gate: watching {wanted}")
+      sessions = pathlib.Path(scratch) / "sessions"
       argv = [
           PI,
           "--print",
           "--mode",
           "json",
-          "--no-session",
+          "--session-dir",
+          str(sessions),
+          "--session-id",
+          str(uuid.uuid4()),
           "-nc",
           "-ns",
           "-np",
@@ -285,16 +435,34 @@ async def solve(session: taskbridge.Session) -> str:
           NOTE.format(workdir=session.workdir),
       ]
       run = Run(session, model)
-      done = await taskbridge.run_process(
-          argv,
-          session,
-          env=env,
-          cwd=str(work),
-          on_line=run.on_line,
-          stdin=session.instruction.encode(),
-          stop_before_sec=STOP_BEFORE_SEC,
-          log_prefix="pi: ",
-      )
+      prompt, last_gaps = session.instruction, None
+      for round_ in range(GATE_ROUNDS + 1):
+        done = await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=run.on_line,
+            stdin=prompt.encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: ",
+        )
+        if done.stopped or not run.replies or round_ == GATE_ROUNDS:
+          break
+        left = session.time_left()
+        if left is not None and left < GATE_MIN_SEC + STOP_BEFORE_SEC:
+          break
+        status = await check_paths(session, wanted)
+        gaps = sorted(p for p in wanted if status.get(p, "OK") != "OK")
+        # stop when nothing is missing, or the model left the same gaps
+        # after being told (it judged them not deliverables)
+        if not gaps or gaps == last_gaps:
+          break
+        last_gaps = gaps
+        await session.log(f"gate: round {round_ + 1}, gaps {gaps}")
+        prompt = GAP.format(
+            gaps="\n".join(f"- {shown(p)} ({status.get(p)})" for p in gaps)
+        )
   if not run.replies:
     raise RuntimeError(
         f"pi exited with {done.code} before the model answered:"
