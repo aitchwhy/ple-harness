@@ -79,6 +79,9 @@ NOTE = (
 # instruction names that did not exist when the task started, and sends any
 # that are still missing or unreadable back to the model in the same session.
 # It reads only the instruction and the task container, never grading files.
+GATE = os.environ.get("PLE_GATE", "1") == "1"
+# A2 plan-keeping compaction (plan-keeper.ts); off for the ablation baseline
+PLAN_KEEPER = os.environ.get("PLE_PLAN_KEEPER", "1") == "1"
 GATE_ROUNDS = 4
 # do not start another round with less time than this left
 GATE_MIN_SEC = 240
@@ -409,6 +412,16 @@ async def solve(session: taskbridge.Session) -> str:
       # candidate deliverables (inputs already exist).
       wanted = await deliverables(session)
       await session.log(f"gate: watching {wanted}")
+      brief = pathlib.Path(scratch) / "brief.md"
+      files = "\n".join(f"- {shown(p)}" for p in wanted)
+      brief.write_text(
+          session.instruction
+          + (f"\n\nFiles to deliver (named above):\n{files}\n" if files else "")
+      )
+      env["TASK_BRIEF_FILE"] = str(brief)
+      extensions = ["-e", str(HERE / "task-tools.ts")]
+      if PLAN_KEEPER:
+        extensions += ["-e", str(HERE / "plan-keeper.ts")]
       sessions = pathlib.Path(scratch) / "sessions"
       argv = [
           PI,
@@ -423,8 +436,7 @@ async def solve(session: taskbridge.Session) -> str:
           "-ns",
           "-np",
           "-na",
-          "-e",
-          str(HERE / "task-tools.ts"),
+          *extensions,
           "--provider",
           name,
           "--model",
@@ -447,7 +459,12 @@ async def solve(session: taskbridge.Session) -> str:
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: ",
         )
-        if done.stopped or not run.replies or round_ == GATE_ROUNDS:
+        if (
+            not GATE
+            or done.stopped
+            or not run.replies
+            or round_ == GATE_ROUNDS
+        ):
           break
         left = session.time_left()
         if left is not None and left < GATE_MIN_SEC + STOP_BEFORE_SEC:
