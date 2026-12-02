@@ -106,6 +106,25 @@ PLAN_KEEPER = os.environ.get("PLE_PLAN_KEEPER", "1") == "1"
 GATE_ROUNDS = 4
 # do not start another round with less time than this left
 GATE_MIN_SEC = 240
+# A3 self-check round (aitchwhy-ple). In run 2 the remaining zero scores were
+# deliverables that existed but broke a hard constraint the instruction states
+# (for example clashing routes). Once the deliverables exist, the model gets one
+# more turn in the same session to check each stated requirement with code and
+# fix what fails. It sees only the instruction and its own files.
+REVIEW = os.environ.get("PLE_REVIEW", "1") == "1"
+# skip the round with less time than this left
+REVIEW_MIN_SEC = 900
+REVIEW_PROMPT = (
+    "Before you finish, check your work against the instruction once more."
+    " List every requirement, constraint and acceptance criterion the"
+    " instruction states (quantities, limits, clearances, code checks,"
+    " formats, file names, units). Check each one against your deliverables"
+    " with code where you can (recompute the numbers, parse the files you"
+    " wrote, test geometry for overlaps and clearances), not from memory. Fix"
+    " every failure you find and run the check again. Then reply with a short"
+    " summary of what you delivered and where, and what the check found and"
+    " fixed."
+)
 PATH_RE = re.compile(r"`([^`\s]{3,200})`")
 EXT_RE = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,5}$")
 GAP = (
@@ -390,6 +409,53 @@ class Run:
       await self.on_event(event)
 
 
+
+async def rounds(
+    session: taskbridge.Session,
+    pi_once: Any,
+    replies: Any,
+    wanted: list[str],
+) -> Any:
+  """Runs Pi on the instruction, then the A1 gate and A3 self-check rounds.
+
+  Args:
+    session: Active task session.
+    pi_once: Coroutine function running Pi once on a prompt (same session id).
+    replies: Callable returning how many model replies Pi has produced.
+    wanted: Deliverable entries the gate checks.
+
+  Returns:
+    The last `run_process` result.
+  """
+  prompt, last_gaps = session.instruction, None
+  gate_rounds, reviewed = 0, not REVIEW
+  while True:
+    done = await pi_once(prompt)
+    if done.stopped or not replies():
+      return done
+    left = session.time_left()
+    if left is not None and left < GATE_MIN_SEC + STOP_BEFORE_SEC:
+      return done
+    if GATE and gate_rounds < GATE_ROUNDS:
+      status = await check_paths(session, wanted)
+      gaps = sorted(p for p in wanted if status.get(p, "OK") != "OK")
+      # resume while something is missing, unless the model left the same
+      # gaps after being told (it judged them not deliverables)
+      if gaps and gaps != last_gaps:
+        last_gaps = gaps
+        gate_rounds += 1
+        await session.log(f"gate: round {gate_rounds}, gaps {gaps}")
+        prompt = GAP.format(
+            gaps="\n".join(f"- {shown(p)} ({status.get(p)})" for p in gaps)
+        )
+        continue
+    if not reviewed and (left is None or left >= REVIEW_MIN_SEC):
+      reviewed = True
+      await session.log("review: self-check round")
+      prompt = REVIEW_PROMPT
+      continue
+    return done
+
 async def solve(session: taskbridge.Session) -> str:
   """Runs Pi on a single task and returns the final response.
 
@@ -470,9 +536,9 @@ async def solve(session: taskbridge.Session) -> str:
           + (SEE if MODEL_LIMITS and model in KNOWN_MODELS else ""),
       ]
       run = Run(session, model)
-      prompt, last_gaps = session.instruction, None
-      for round_ in range(GATE_ROUNDS + 1):
-        done = await taskbridge.run_process(
+
+      async def pi_once(prompt: str) -> Any:
+        return await taskbridge.run_process(
             argv,
             session,
             env=env,
@@ -482,27 +548,8 @@ async def solve(session: taskbridge.Session) -> str:
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: ",
         )
-        if (
-            not GATE
-            or done.stopped
-            or not run.replies
-            or round_ == GATE_ROUNDS
-        ):
-          break
-        left = session.time_left()
-        if left is not None and left < GATE_MIN_SEC + STOP_BEFORE_SEC:
-          break
-        status = await check_paths(session, wanted)
-        gaps = sorted(p for p in wanted if status.get(p, "OK") != "OK")
-        # stop when nothing is missing, or the model left the same gaps
-        # after being told (it judged them not deliverables)
-        if not gaps or gaps == last_gaps:
-          break
-        last_gaps = gaps
-        await session.log(f"gate: round {round_ + 1}, gaps {gaps}")
-        prompt = GAP.format(
-            gaps="\n".join(f"- {shown(p)} ({status.get(p)})" for p in gaps)
-        )
+
+      done = await rounds(session, pi_once, lambda: run.replies, wanted)
   if not run.replies:
     raise RuntimeError(
         f"pi exited with {done.code} before the model answered:"
