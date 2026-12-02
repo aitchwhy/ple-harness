@@ -65,6 +65,27 @@ COMPAT = {
 }
 # A model pi's catalog does not know gets these limits; tune them for yours.
 UNKNOWN_MODEL = {"input": ["text"], "contextWindow": 128000, "maxTokens": 16384}
+# A0 model limits (aitchwhy-ple). Pi 1.1.0's catalog does not list the Gemini 4
+# models, so the template ran them with UNKNOWN_MODEL: no image input (the
+# model never saw a drawing or scan), a 128K window (compaction every few calls
+# on long tasks) and 16K output tokens shared with thinking. We measured on
+# Vertex AI (Dec 2, 2026) that Gemini 4 Hydrogen accepts PNG input and a
+# 988K-token prompt. The working window stays below that to bound cost per call.
+MODEL_LIMITS = os.environ.get("PLE_MODEL_LIMITS", "1") == "1"
+GEMINI_4 = {
+    "input": ["text", "image"],
+    "contextWindow": int(os.environ.get("PLE_CONTEXT", "262144")),
+    "maxTokens": 65536,
+}
+SEE = (
+    " The read tool shows you an image file (PNG, JPG, GIF, WebP) as a"
+    " picture: look at drawings and scans that way instead of decoding pixels"
+    " in code. For a PDF drawing, render the page to PNG first (for example"
+    " with pymupdf or pdftoppm, if the container has one) and read the PNG."
+)
+KNOWN_MODELS = {
+    f"gemini-4-{m}": GEMINI_4 for m in ("hydrogen", "neon", "argon", "carbon")
+}
 NOTE = (
     "You are working on an engineering task. Your tools act on the task's Linux"
     " container, whose working directory is {workdir}; it has no internet"
@@ -294,7 +315,8 @@ def configure(
   # `pi --list-models` reads the provider here
   models.write_text(json.dumps({"providers": {name: config}}))
   if not in_catalog(name, model, env):
-    config["models"] = [{"id": model, "name": model, **UNKNOWN_MODEL}]
+    limits = KNOWN_MODELS.get(model, UNKNOWN_MODEL) if MODEL_LIMITS else UNKNOWN_MODEL
+    config["models"] = [{"id": model, "name": model, **limits}]
     models.write_text(json.dumps({"providers": {name: config}}))
   settings = {
       "defaultProjectTrust": "never",
@@ -444,7 +466,8 @@ async def solve(session: taskbridge.Session) -> str:
           "--thinking",
           THINKING,
           "--append-system-prompt",
-          NOTE.format(workdir=session.workdir),
+          NOTE.format(workdir=session.workdir)
+          + (SEE if MODEL_LIMITS and model in KNOWN_MODELS else ""),
       ]
       run = Run(session, model)
       prompt, last_gaps = session.instruction, None
