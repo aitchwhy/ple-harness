@@ -13,7 +13,7 @@
 # limitations under the License.
 
 name: aitchwhy-ple
-model_api: google-cloud/gemini-4-hydrogen
+model_api: google-cloud/gemini-4-neon
 install: >-
   npm ci --prefix {src} --no-fund --no-audit
   && uv venv --python 3.12 /opt/harness/venv
