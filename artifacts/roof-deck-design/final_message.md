@@ -1,0 +1,17 @@
+### Final Deliverables
+
+Packaged at `/filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip` (4 files at archive root):
+- **`deck_design.xlsx`** — All 6 required sheets (`Zones`, `DesignBasis`, `Drifts`, `CalcSummary`, `Diaphragm`, `BOM`) with exact template headers. Optimized 3-zone, 14-rectangle design using 2 stocked gages (`18 ga` and `22 ga`) and 3 attachment patterns across all `1,172` decked `6 ft × 6 ft` cells (`42,192 sf`, excluding all `28` IFC framed-opening cells), at an installed cost of **`$217,576.36`**.
+- **`roof_deck_plan.dxf`** — Project grid coordinates in feet (`$INSUNITS = 2`, `x ∈ [0, 240]`, `y ∈ [0, 180]`), 14 closed `LWPOLYLINE` rectangles on `S-DECK-ZONE` matching `Zones` 1-to-1, zone `TEXT` labels (`Z1`, `Z2`, `Z3`) centered strictly inside their rectangles on `S-DECK-TEXT`, framing on `S-FRAMING`, and openings (`RO-1`, `RO-2`, `RO-3`) on `S-OPENING`.
+- **`constraint_register.xlsx`** — Sheet `Register` (`108` rows `<= 150`) with exact columns `document`, `clause`, `value`, `applies_to`.
+- **`design_basis.md`** — Narrative covering document governance and conflict resolution, snow/wind/seismic derivations, semi-rigid diaphragm FE analysis, zoning drivers, and cost optimization.
+
+### What the Independent Verification Checked, Found, and Fixed
+
+Ran an independent end-to-end audit script (`/tmp/independent_audit.py`) that unpacked `output/submission.zip`, re-extracted geometry directly from `project/15_model/DC2-A-STR_Roof_Structure_Model_RevC.ifc`, verified every schema/unit/coordinate/overlap/opening/constructability/procurement rule, independently recomputed snow drifts, gravity bending, `L/240` and `0.75 in` construction deflections, web crippling bearing, C&C uplift, BOM quantities/cost, DXF entities, and a standalone `40 × 6` in-plane diaphragm FE solve:
+
+- **Found & Fixed (`constraint_register.xlsx`):** The stricter all-column audit caught **15 rows** that exceeded 8 numbers when counting numbers across *all four columns combined* (`document + clause + value + applies_to`, e.g., `NORDECK B-36 Design Manual 2026 | Table 5-3` combined with multiple specs/gages). Split and tightened those entries into atomic rows (`108` total rows), verified exact clause/table citations against `SNOW-2026-014 Rev 0` Table 6-1 and `NORDECK B-36`, and confirmed zero superseded references, `<= 1` document per row, `<= 3` clauses per row, and `<= 8` numbers across all 4 columns of every row.
+- **Verified Clean (0 failures, 0 warnings on re-run):**
+  - Exact 1-to-1 match between `Zones` and DXF `S-DECK-ZONE` (`14` closed polylines, `0` overlaps, `0` opening cells covered, `1,172/1,172` deck cells covered, all `S-DECK-TEXT` labels inside their zone rectangles).
+  - Exact match on all 17 `DesignBasis` keys, all 4 `Drifts` rows (`MEP-PH-1 W`, `SCR-N S`, `PARAPET N`, `RTU-1 E`), `BOM` quantities (`26,424 sf` 18 ga, `15,768 sf` 22 ga, `19,120` support fasteners, `8,388` sidelap connectors), and `design_basis.md` figures.
+  - All gravity, deflection, bearing, uplift, Clause 10.4 perimeter/opening minimums, and independent FE diaphragm checks (`S05`–`S10`) pass with `< 1.5%` agreement (`max_deflection = 1.417 in <= 1.60 in`, `max_chord = 30.78 kip <= 38.0 kip`, `S10_collector = 56.98 kip <= 58.0 kip`, regularisation `< 0.04% <= 2%`, `semi-rigid` throughout).

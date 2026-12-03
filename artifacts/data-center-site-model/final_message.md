@@ -1,23 +1,20 @@
-Delivered the complete IFC4 BIM model at `submission/model.ifc` (166 STEP entities, 10,988 bytes).
+### Deliverable
+- **`submission/model.ifc`**: valid IFC4 STEP text (`166` sequential entities, `10,896` bytes, pure ASCII/LF, SI `METRE` length unit, unique 22-character IFC GlobalIds). Contains `IfcProject` → `IfcSite` (`DCD_Networks`) → all 7 program `IfcBuilding` solids (`DH_P1`, `DH_P2`, `SUB`, `GEN`, `CTP`, `BRM`, `RET`) with `Body`/`SweptSolid` `IfcExtrudedAreaSolid` geometry, `IfcBuildingStorey` aggregations, and `DCD_Layout` property sets.
 
-### Design Summary (`submission/model.ifc`)
+### Requirements Audited (Re-verified Directly by Parsing `submission/model.ifc`)
+1. **IFC4 / Extraction / Semantic Gates**: STEP syntax, `FILE_SCHEMA(('IFC4'))`, single `IfcProject`, `METRE` units, scene extent `272 m × 239 m` (within parcel, `<< 5×`), simple CCW non-self-intersecting polygons with positive solid volumes, no `BoundingBox` representations, `RET` extruded over `z ∈ [-0.3, 0.0]` (`max Z = 0.0`), distinct storey elevations inside each solid with ground storey at `0.0`, exact `HeightM` and `GrossFloorAreaM2` (`0.00%` error vs `1%` tolerance), and valid `DCD_Networks` JSON.
+2. **Program & Geometry**: All 7 required IDs/types/phases present, strictly inside `[0,320] × [0,280]`, pairwise disjoint (min clearance `4.0 m`), all `area ≥ min_area_m2`, `DH_P1`/`DH_P2` aspect ratios `1.27` / `1.17` (`≤ 2.5`), segments `≥ 36.0 m` (`≥ 0.5 m`).
+3. **All 17 Binding Requirements (verified independently for Phase 1 standalone and Full Build-out)**:
+   - Setbacks `≥ 20.0 m` (`≥ 18 m`, even for exempt `BRM`/`RET`); lot coverage `7.83%` P1 / `13.03%` Full (`≤ 15.1%`).
+   - Single continuous roadway (`RD_P1`, `width_m = 6.0`, `338.1 m`) from single south frontage entrance `(180.0, 0.0)` (`0.0 m ≤ 2 m`), serving all 5 occupied/hazardous structures within `14.0 m` (`≤ 18 m`) with `≥ 4.0 m` road-edge clearance to every building.
+   - Hazard separation `GEN` to occupied structures `≥ 30.0 m` (`≥ 28 m`).
+   - `WET1`/`WET2` buffers: buildings `≥ 10.0 m`, road edge `≥ 14.9 m` (`≥ 8 m`).
+   - Stormwater retention `RET`: `2,400 m²` vs `1,617 m²` required (`11.8%` of impervious area; also exceeds `1,747 m²` if `BRM` is included).
+   - Noise (`R1`, `R2`): `36.66 / 38.44 dB(A)` in Phase 1 and `37.13 / 38.46 dB(A)` at full build-out (`≤ 42.35 dB(A)`); also `≤ 38.5 dB(A)` under both 2D and 3D distances with `BRM`-only barrier credit.
+   - Visual screening of `GEN` (`eye = 1.7 m`): all 261 sampled 3D surface points on all 4 vertical faces and roof blocked from both `R1` and `R2` by `BRM` alone with `≥ +6.63 m` vertical margin.
+   - MV network & graph: `MV_POI_SUB` (P1, `88.9 m`), `MV_SUB_DHP1` (P1, `107.1 m`), `MV_SUB_DHP2` (P2, `72.8 m`), sharing exact junction `(235.0, 169.0)` (`0.0 m ≤ 2 m`), every individual length `≥` edge-to-edge distance, total MV `≥` max straight-line centroid distance (`158.8 m`), and `≥ 1.0 m` clear of all building footprints (Clause 7.5).
+   - Cost caps: **Phase 1 = `297.39`** (`≤ 314`, margin `16.6`), **Full Build-out = `370.16`** (`≤ 473`, margin `102.8`, vs reference `454.7`).
+   - 3D massing: `DH_P1` GFA `9,120 m²`, `DH_P2` GFA `9,324 m²` (`≥ 7,200 m²`); heights `≤ 9.0 m` (`≤ 13.8 m`, `BRM = 10.0 m`); multi-storey floor-to-floor `4.5 m` (`∈ [3.2, 5.5] m`).
 
-- **IFC4 Structure & Conventions**:
-  - `IfcProject` (`#1`) with SI `METRE` / `SQUARE_METRE` / `CUBIC_METRE` units, `Model` geometric representation context (`#10`) and `'Body'` subcontext (`#11`), aggregating `IfcSite` (`#12`).
-  - Seven `IfcBuilding` entities aggregated under `#12`, each modeled as an `IfcExtrudedAreaSolid` (`'Body'`, `'SweptSolid'`) from a closed simple `IfcArbitraryClosedProfileDef` + `IfcIndexedPolyCurve`, with `IfcBuildingStorey` entities aggregated under each building and `DCD_Layout` property sets (`LayoutId`, `LayoutType`, `Phase`, `HeightM`, `GrossFloorAreaM2`).
-  - `DCD_Networks` property set on `IfcSite` (`#12`) containing the `json` (`IFCTEXT`) payload for `networks` and `graph`.
-
-- **Building Massing & Placement** (parcel `[0, 320] × [0, 280]` m):
-  - `DH_P1` (`data_hall`, Phase 1): `[132, 207] × [190, 250]`, footprint 4,500 m² (aspect 1.25), height 10.0 m, 2 storeys (`0.`, `5.`), GFA 9,000 m².
-  - `DH_P2` (`data_hall`, Phase 2): `[38, 128] × [196, 246]`, footprint 4,500 m² (aspect 1.80), height 10.0 m, 2 storeys (`0.`, `5.`), GFA 9,000 m².
-  - `SUB` (`substation`, Phase 1): `[225, 275] × [170, 190]`, footprint 1,000 m², height 6.0 m, 1 storey (`0.`), positioned south of `CTP` to block `CTP` noise toward `R2`.
-  - `CTP` (`cooling_plant`, Phase 1): `[217, 257] × [200, 220]`, footprint 800 m², height 5.0 m, 1 storey (`0.`).
-  - `GEN` (`generator_yard`, Phase 1): `[277, 302] × [242, 262]`, footprint 500 m², height 4.0 m, 1 storey (`0.`), ≥ 29.73 m from all occupied structures (`≥ 28 m` required).
-  - `BRM` (`berm`, Phase 1): L-shaped polygon `[[265, 230], [306, 230], [306, 238], [272, 238], [272, 266], [265, 266]]`, footprint 524 m², height 12.0 m, 1 storey (`0.`), screening `GEN` in 3D from both `R1` and `R2`.
-  - `RET` (`stormwater_retention`, Phase 1): `[20, 100] × [10, 35]`, footprint 2,000 m², extruded `z ∈ [-0.3, 0.0]` (`HeightM = 0.`), 1 storey (`0.`), exceeding the 11.8% impervious area requirement (1,601.0 m² required).
-
-- **Road, MV Networks & Phased Compliance** (checked via custom pure-Python STEP parser & geometric verifier):
-  - Single south frontage entrance at `(180, 0)` routed through the central upland corridor (`x = 180`), `R_P1` (`phase: 1`, `width_m: 6.0`, 326.00 m) and connected branch `R_P2` (`phase: 2`, `width_m: 6.0`, 52.01 m), clearing both wetlands (`WET1`, `WET2`) by > 12 m (centerline ≥ 15.3 m) and reaching all occupied/hazardous structures within 18 m.
-  - Phased MV lines (`MV_SUB` = 77.00 m, `MV_DH1` = 91.00 m in Phase 1; `MV_DH2` = 174.00 m in Phase 2) terminating on building boundaries without passing beneath any building footprint, with graph nodes/edges connecting `POI → SUB → DH_P1, DH_P2` and `GATE` vehicle access.
-  - Phase 1 standalone checks: DTC = `265.80` (cap `314`), noise at `R1` = `36.35 dB(A)` and `R2` = `36.83 dB(A)` (limit `42.35 dB(A)`).
-  - Full build-out checks: lot coverage = `12.61%` (cap `15.1%`), DTC = `455.40` (cap `473`), noise at `R1` = `36.93 dB(A)` and `R2` = `37.06 dB(A)` (limit `42.35 dB(A)`).
+### What the Final Audit Found and Tightened
+- No constraint failures were found; during the adversarial check we tightened the MV connection junction/endpoints (`(235.5, 168.5) → (235.0, 169.0)`, `(174.5, 81.0) → (174.0, 81.0)`, `(173.5, 195.0) → (173.0, 195.0)`) so every MV termination lies within `1.00–1.41 m` of its served building boundary (satisfying both the `5 m` connection tolerance and even a strict `2 m` tolerance while keeping `≥ 1.0 m` clearance outside all building footprints), regenerated `submission/model.ifc`, and re-passed all round-trip IFC and adversarial geometry/constraint checks.

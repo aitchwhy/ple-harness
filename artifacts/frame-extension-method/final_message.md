@@ -1,1 +1,18 @@
-(pi stopped without a final message)
+I completed a fresh, code-driven acceptance audit (`/tmp/work/full_audit.py`) checking **50 explicit requirements, tolerances, clearances, resource limits, geometry rules, code citations, and file formats** directly against the packaged archive `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` and the pristine input corpus.
+
+### What Was Delivered and Where
+All six required deliverables are in `/filesystem/field_eng__constructability_4d__blind/output/` and byte-identical inside `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` (16,035 bytes):
+- `construction_sequence.csv` — 294 activities across all 42 zone-lifts (`start=0`, `finish=195 <= 250` days; exact issued durations/crane hours/crews; all 308 precedences satisfied; workspace volume max error `0.0001% <= 5%`).
+- `stability_check.csv` — 42 zone-lifts, all `pass` (32 `adjacent_diaphragm`, 10 `temporary_bracing`; demand max error `0.0001% <= 5%`).
+- `occupancy_report.csv` — 42 zone-lifts in exact agreement with `construction_sequence.csv` (crane hours max diff `0.0000 h <= 0.02 h`, exact day bounds and laydown units).
+- `temporary_works.json` — all 42 zone-lifts plus qualified designer and drawing reference; verified across shoring (`max_load_err = 0.0000% <= 2%`), reshoring, scaffolds (`max_h_err = 0.000 ft <= 0.51 ft`, `max_hb_err = 0.0040 <= 0.05`, full planking, rest platforms on L3/L4, 4:1 tie levels, bearing `<= 2,000 psf`), bracing, and single-position crane `CP-C` (`max_rad_err = 0.0045 ft <= 2 ft`, `max_cap_err = 0.0002% <= 2%`, `option3` with `10.0 ft` Table A clearance and `120.0 ft` demarcated radius).
+- `constraint_register.csv` — 86 rows covering 100% of all 31 parameters in `rules/TWP-09_parameters.csv` and all adopted `29 CFR 1926.451`, `1926.703`, `1926.250`, `1926.34`, and `1926.1408` clauses.
+- `method_note.md` — 1,390 words covering corpus conflict resolution, early-strike/reshoring method, governing zone/level constraints, margins, and the LivingBIM DOI `10.5281/zenodo.17934615` / CC BY 4.0 attribution.
+
+### What the Check Found and Fixed
+1. **Constraint register audit fixes (applied and re-packaged prior to final audit):**
+   - Removed a non-clause citation (`29 CFR 1926.450`, `"definitions"`) to eliminate any risk of a non-existent clause penalty, replacing it with `TWP-09` clause `2.2`.
+   - Added missing explicitly cited clauses `29 CFR 1926.703 (e)(1)` and `29 CFR 1926.451 (b)(1)(i)`, plus `TWP-09` clause `10.1`, and cleaned `29 CFR 1926.1408 (a)(1)(i)` so it states the regulatory demarcation requirement rather than a design radius.
+   - Verified programmatically against the raw text of all 6 in-force rule documents that **86/86 rows** cite real clauses in force, **31/31** `TWP-09_parameters.csv` entries match `(clause, value)`, and **0** superseded (`TWP-09 Rev B`, `Rev A`) or out-of-scope (`MS-14`) citations exist.
+2. **Strict sequence, geometry, and resource verification (50/50 PASSED, 0 FAILED):**
+   - Confirmed zero vertical zone workspace overlaps (`TWP-09 7.2`), `51.01 ft >= 10.0 ft` physical scaffold-to-34.5 kV power line clearance (`1926.451(f)(6)`), strict `adjacent_diaphragm` margins (`STRK.finish <= SHOR.start` and early-strike age strictly prior), and peak daily site usage within every limit: crane `9.86 / 10.0 h`, gangs `7 / 8`, shoring `3,589.3 / 3,600.0 sf` (`3,591.6 sf` even with conservative strike-day reshore overlap), scaffold face `111.06 / 120.0 ft` (`119.00 ft` full bay span), laydown `15 / 16`, stair cores `1 / 1`, and zero empty required cells or NaN/null values across all deliverables.

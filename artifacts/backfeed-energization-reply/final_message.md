@@ -1,0 +1,16 @@
+### Final Verification & Summary of Deliverables
+
+#### Deliverables & Locations
+1. **Word Reply Letter:** `/filesystem/Halbray_Backfeed_Reply.docx` (5 pages, formatted corporate letter dated **July 14, 2025** to Imogen Strathe, Halbray Community Solar LP, from S. Rennick, Alleniom Utilities DER Program Office).
+   - Plainly states that Alleniom **cannot confirm pre-PTO backfeed energization on 07/29/2025** from feeder `ALN-159` on the `07/14/2025` record, gives the basis, separates out the items already accepted or under separate review (RTU, POI recloser/settings/coordination study, Distribution Operations switching order, queue position with Meera Vellanki, and SIS conditions with Interconnection Studies), and details all **6 blocking items** plus **3 pre-inspection verification items**, governing NEC 2023 / permit / program citations, required actions, and responsible parties.
+2. **OpenProject Work Package:** **Work Package `#47`** in **DER Program Backlog Review** (`project_id: 3`) — *"Settle pre-PTO backfeed blockers for Halbray Field Solar Site 3 (PXA-2024-0002)"* (`Task`, `High`, `New`, assigned to `S. Rennick`, `2025-07-14` → `2025-07-29`), listing all blocking items, pre-inspection verification items, submittal/release gates, and separate-review / future-PTO boundaries.
+
+#### Verification Performed
+- **Recomputed electrical quantities in Python** from the raw schedules: `T-1` primary FLA (`109.35 A`), secondary FLA (`1,804.22 A`; `125% = 2,255.3 A` → `2,500 A` next standard size), available fault current (`31.38 kA` vs. `65 kA` rating), inverter currents (`162.38 A` / `90.21 A`), skid current (`414.97 A`; `125% = 518.71 A`), total PV output (`1,659.88 A`; `125% = 2,074.85 A > 2,000 A` main breaker; standard 80%-rated limit = `1,600 A`), `CSB-1` busbar breaker sums (`2,430 A ≤ 2,500 A`), and tracker drive ratings (`96 × 48 V dc, 250 W = 5.21 A > 100 VA` Class 2/3 limit).
+- **Verified `CEL-2025-Q2`** rows directly (`NG-XT-125` on row 31, `NG-XT-225` on row 32) and checked calendar business days between `07/24/2025` (Thursday) and `07/29/2025` (Tuesday).
+- **Parsed `/filesystem/Halbray_Backfeed_Reply.docx` programmatically** to confirm all required names, dates, identifiers, numbers, and NEC 2023 citations are present with zero raw Markdown artifacts, and visually inspected the re-rendered PNG pages.
+- **Queried OpenProject (`project_id: 3`) programmatically** to confirm Work Package `#47` is the sole Halbray work package in `DER Program Backlog Review` and matches the letter.
+
+#### Issues Found by the Check & Fixed
+1. **Business-day count in Section 5 of `/filesystem/Halbray_Backfeed_Reply.docx`:** The calendar check showed that between Thursday `07/24/2025` (inspection) and Tuesday `07/29/2025` (requested backfeed), there are **two** full business days (`July 25` and `July 28`), not three. Updated Section 5 accordingly, regenerated the `.docx`, and re-verified Page 5 layout.
+2. **NEC 2023 citation precision for outdoor green-enamel steel strut:** Refined `NEC 2023 §300.6(A)` to the exact subsection **`NEC 2023 §300.6(A)(1)`** (*Protected from Corrosion Solely by Enamel*) in both `/filesystem/Halbray_Backfeed_Reply.docx` (Table 1 and Section 3 Item 4(c)) and OpenProject Work Package `#47`, then re-ran all checks to pass cleanly.

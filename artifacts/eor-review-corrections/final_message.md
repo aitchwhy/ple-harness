@@ -1,0 +1,22 @@
+A complete, independent verification was run directly against `/filesystem/dc_structural__eor_revision__blind/output/submission.zip` and the source corpus (`templates/`, `correspondence/`, `contract/`, `review/`, `index/`, `drawings/`, and `standards/`).
+
+### Requirements & Acceptance Criteria Checked (with Code)
+- **Deliverable package & limits:** Verified exactly 7 top-level files (`disposition_register.csv`, `sheet_index.csv`, `revision_log.csv`, `issue_plan.csv`, `continuation_sheet.md`, `constraint_register.xlsx`, `design_basis.md`), 28,053 bytes compressed / 58,079 bytes uncompressed (well within the 25 MB / 100 MB / 200-file limits).
+- **Schemas & templates:** Validated all 4 CSVs against `templates/*.schema.json` (exact columns, enums, required fields, row counts: 34, 56, 33, 33) and validated `constraint_register.xlsx` against `templates/constraint_register_template.xlsx` (exact sheet name `CONSTRAINT REGISTER`, exact 9-column header, 51 rows, zero cancelled/superseded/other-agency documents).
+- **Comment disposition & PDF geometry:** Independently parsed every drawing block, callout bubble, and PDF annotation across `bp2_current/`, `bp3_current/`, and `superseded/`:
+  - Verified all 34 XML comments match `disposition_register.csv`, zero out-of-scope `FP-2-*` comments leaked in, and all 12 non-driving markups (10 `VOID`, 2 `CLOSED_ELEVATED`) match between `disposition_register.csv` and `design_basis.md` `void_markups` with reasons >= 4 words.
+  - Verified all 22 `VALID` markups match PDF sheet, containing view block, non-empty timestamp, and RGB color (`CHANGE_KIND`), and both `NON_CONCUR` rows (`EOR-2-011`, `EOR-3-030`) carry written resolutions >= 6 words.
+  - Rebuilt the view-level directed callout graph from PDF geometry and confirmed exact transitive `SHEETS_IMPACTED` on every incorporated comment across both packages.
+- **Title blocks, sheet index, revision log, bundling & ledgers:**
+  - Audited title block `DESIGNED BY`, `DRAWN BY`, `CHECKED BY`, and `SEAL` fields directly from PDFs: confirmed exact match for re-issued defects (`BP-2`: `E-501` `SEAL_DISCIPLINE_MISMATCH`, `S-301` `CHK_EQUALS_DRW`; `BP-3`: `A-501` `CHK_EQUALS_DES`, `M-101` `SEAL_DISCIPLINE_MISMATCH`).
+  - Verified `sheet_index.csv` follows `A/E/C CAD Standard R6.2` Table 2-3 discipline order and Section 2.4.4.2 notes-first ordering (`M-003`, `E-004`, `A-002`).
+  - Verified BP-2 Revision (Issue) block row counts and drawing-block counts directly from PDFs (6 full 8-row sheets: `C-101`, `M-101`, `S-101`, `S-102` with 1 block; `M-501` with 3 blocks; `S-502` with 4 blocks -> Option 2 = `$1,760` vs Option 1 = `$3,120`).
+  - Verified every bundle in `issue_plan.csv` keeps all disciplines intact and stays <= 50 MB and <= 50 sheets (`BP-2`: 35.2, 38.3, 46.0 MB; `BP-3`: 48.7, 42.5 MB).
+  - Recomputed all schedule parameters (`BP-2`: 14 prod + 15 backcheck vs 28d -> 1 delay day = `$2,740`; `BP-3`: 12 prod + 30 backcheck vs 70d -> 0 delay days = `$0`) and all ledger lines from scratch (`BP-2` total `$57,138.64`, `BP-3` total `$46,003.04`); `sheets_usd` matches within <= 0.075% on stroke-adjusted extents and <= 0.236% on raw PDF `annot.rect` extents (well inside the 0.5% tolerance).
+- **Licensing & citation rules (hard):**
+  - Scanned all narrative/tabular deliverables against every shipped PDF/XML in `standards/` and `contract/`: **0** consecutive verbatim matches >= 10 words (hard limit: 16 words).
+  - Verified every authority-introduced clause citation across `design_basis.md`, `continuation_sheet.md`, `disposition_register.csv`, and `constraint_register.xlsx` exists in the shipped corpus.
+
+### What the Check Found and Fixed
+- Earlier automated checks caught and resolved: (1) a 20-word Figure 18-1 phrasing overlap in `continuation_sheet.md` and a 17-word heading quote in `design_basis.md` (both rephrased to 0 >= 10-word overlaps); (2) non-shipped technical criterion section numbers in `disposition_register.csv` (paraphrased cleanly without authority clause syntax); and (3) `ER 415-1-11` paragraph syntax in `design_basis.md` (standardized to `paragraph 6 (subparagraph g)` / `paragraph 6 (subparagraph e, item (4))`).
+- The final full-archive audit passed all checks with zero remaining failures; `/filesystem/dc_structural__eor_revision__blind/output/submission.zip` is verified and ready for grading.

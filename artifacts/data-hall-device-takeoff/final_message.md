@@ -1,0 +1,17 @@
+### Final Deliverable
+- **`/filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip`** (`15,080` bytes), containing all five required files at archive root:
+  - `takeoff.csv` — 17 rows (15 active type marks totaling **242 devices**; `R8 = 0`, `F6 = 0`; zero rows for unresolved symbols).
+  - `locations.csv` — 141 rows (`sheet, type_mark, grid_bay, condition, count`), reconciling 100% with `takeoff.csv` and `bom.csv` across all 32 `(type_mark, condition)` pairs.
+  - `bom.csv` — 101 rows (`84` attribution rows + `17` `(PURCHASE)`/`(STOCK)` rows); **Basket Total = `$17,995.21`**, **Purchase Total (with 5% spare stock rounded up to whole cartons) = `$21,168.10`**.
+  - `register.csv` — 23 rows (`E-01` through `E-22`, including `E-04b`) mapped 1-to-1 to `criteria/takeoff_criteria_manual.md`.
+  - `basis.md` — Complete basis of estimate covering `C1`–`C9`, sheets counted, governing revisions and `ADD-02`, both unresolved symbols (`E-232` View 9 bay `A4` and `E-233` View 13 bay `C4`), condition split, permitted assemblies and spec clauses, missing extra-duty while-in-use hood disclosure, mounting heights, clearances/code checks, spare-stock/carton formula, and totals.
+
+### What the Final Audit Checked, Found, and Fixed
+1. **Re-read all governing documents verbatim** (`criteria/takeoff_criteria_manual.md`, `drawings/E-002`, `spec/26_05_33`, `spec/26_20_00`, `spec/28_31_76`, `product_data/device_catalogue_2026.md`, `product_data/price_list_2026Q2.md`, plus `notes_E-232.png` and `notes_E-233.png` confirming no additional keyed notes).
+2. **Found and fixed clause/convention transpositions in `register.csv` and `basis.md`:**
+   - Re-reading `criteria/takeoff_criteria_manual.md` revealed that `E-05`/`E-07` (match-line deduplication vs. governing addendum `ADD-02`), `E-01`/`E-02`, `E-11`/`E-12` (condition assignment vs. permitted assemblies), and conventions `C1`/`C2`/`C6`/`C8` had been shifted in the initial `register.csv` and `basis.md`. All 23 rows of `register.csv` and all 9 conventions `C1`–`C9` in `basis.md` were rewritten to match `takeoff_criteria_manual.md` verbatim.
+3. **Ran code-level geometry, clearance, pricing, and schema checks against the repackaged `submission.zip`:**
+   - **Match-line & cross-sheet overlap check (`E-05` / `C1`):** `0` same-mark device pairs within 500 mm across all 8 device sheets (`E-201`–`E-204`, `E-211`, `E-231`–`E-233`).
+   - **Condition sensitivity check (`E-11`):** `0` drawn devices change condition across wall inner-face, centreline, and outer-face reference lines on `A-102`.
+   - **Code & clearance checks (`E-14`, `28 31 76 3.1–3.2`):** Verified opposite-face boxes mounted on 2-hr rated partition `P3` exceed 300 mm separation (`> 1,900 mm`), and underfloor smoke detector density (`30` `F5` across `~590 m²` net raised floor = `19.7 m²/detector <= 21 m²`).
+   - **Full independent zip verification (`verify_submission.py` + semantic alignment check):** All 23 clauses (`E-01`–`E-22` incl. `E-04b`), CSV headers, `takeoff`/`locations`/`bom` reconciliations, assembly rules, Band 2 unit prices parsed directly from `price_list_2026Q2.md`, 5% spare-stock minimums, exact whole-carton multiples (with zero excess cartons), and cent-exact extended prices passed with zero errors.

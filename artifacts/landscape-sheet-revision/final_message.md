@@ -1,0 +1,18 @@
+### Deliverable
+- **`output/DSR_Ph3_Memo_to_Callaway_10312026.docx`** — Single, 6-page formatted memorandum from Max Braddock to Garrett Nokes (Callaway Land Partners, LLC), dated **October 31, 2026**, ready for signature.
+
+### Requirements & Verification Summary
+Every requirement from the instruction and all quantitative/regulatory citations in the memorandum were verified programmatically against the source project files and the parsed `.docx`:
+
+- **Instruction Criteria Checked:**
+  - *L-4 check against current landscape sheets (`L-1`–`L-4`, Water Budget, Irrigation Demand Worksheet, Turf Tabulation):* Recomputed frontage tree requirements (`2,560 + 1,180 + 420 = 4,160 lf`; `58 → 208` street trees, `+150`; total trees `74 → 224`), `CP-PW-GM-2025-04` 30% Shade Coverage Exhibit, `L-1`/`L-5`/`L-6` companion comments, Parcel `A` vs. `D` label alignment, direct unit costs (`150 × $485 + 150 × $12.50 = $74,625`), and all four irrigation demand scenarios (`Baseline 3.28`, `Scenario A 4.20`, `Scenario B 2.30`, `Scenario C 2.74 ac-ft/yr`).
+  - *Check against 10/31/2026 Resubmittal Tracker & agency records:* Verified all 30 comments, 10 outstanding items, `$128,650` resubmittal budget (`$116,950` lines `B-02`–`B-09` + `$11,700` rounded 10% contingency), `$5,357,000` Engineer's Estimate, `$1,100,000` severable Phase 2 offsite bond release (`SU-2222-2023-Ph2`, SIA `20230118-0002215`, 03/17/2025 Offsite Acceptance), NRS 278.360 clock (`12/23/2024` Bk 175 Pg 60 → `12/23/2026`), Clark County business-day math (`18` business days `10/31→11/30`; `14` business days `11/30→12/18`; `17` business days `11/30→12/23`; `20`-business-day Round 2 review ending `12/28–12/29/2026`), TAB 21-day cutoffs (`10/28/2026` passed for `11/18`; `11/25/2026` for `12/16`), CCWRD expiry (`09/30/2026`, 31 days elapsed), 20-ft dry utility easement vs. Storm Drain Line A (`10-ft` offset along `2,649.67 lf`), CCFD access approval (`FPB-2023-0417`), detention discrepancy (`6.4` vs. `8.1 ac-ft`), and NDEP permit records (`NDEP-NVR-2022-1188` / `NDEP-NOT-2025-0442`).
+  - *Clear commitment determination & prerequisites:* Explicitly concludes Sundial cannot commit to `11/30/2026` on the clerical-redline basis and lays out sequenced Gates 1–3 (Items 1–13) plus the commitment decision rule.
+  - *Format & location:* One `.docx` memo in `output/`, dated `October 31, 2026`, with Max Braddock signature block; visually checked across all 6 rendered pages.
+
+### Issues Caught and Fixed During Verification
+1. **Table 2 Percentage Rounding Consistency:** Recomputed Scenario B and Scenario C percentage changes against the rounded `3.28 ac-ft/yr` baseline (`−0.98 / 3.28 = −29.9%`, `−0.54 / 3.28 = −16.5%`) and updated Table 2 from `−29.8%` / `−16.6%` (which had been computed from unrounded hydrozone sums) so all displayed figures reconcile arithmetically.
+2. **Table 1 Windmill Ln. Frontage Label:** Standardized `Windmill Ln. north frontage (Phase 3 ext.)` to `Windmill Ln. frontage (Phase 3 ext.)` to match Sheet L-2 Section C cleanly and avoid ambiguity with the Turf Tabulation's reference to Phase 3's south boundary.
+3. **Section 3.1 Phase 2 Bond Attribution:** Refined the wording from *"Per your 10/23/2026 inquiry on Phase 2 bonding"* to *"Following up on our 10/23/2026 weekly meeting review of Phase 2 bonding"* to match Meeting #12 minutes verbatim.
+
+Re-ran the 59-assertion verification script and re-rendered pages 1–6 after the edits; all checks passed with zero layout regressions.
