@@ -1,0 +1,20 @@
+I re-read `task.md`, `handover/instruction_to_engineer.md`, `rules/TWP-09_temporary_works_procedure.md`, and the adopted 29 CFR 1926 excerpts in full, and ran an independent code audit (`/tmp/work/full_audit.py` + `/tmp/work/verify_package.py`) directly on a fresh extraction of `/filesystem/field_eng__constructability_4d__blind/output/submission.zip`.
+
+### Deliverable Location & Contents
+- **Archive:** `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` (17,296 bytes, verified byte-for-byte identical to the six loose files in `/filesystem/field_eng__constructability_4d__blind/output/`):
+  - `construction_sequence.csv` (294/294 issued activities, exact durations & 308/308 precedence edges from `programme/precedence_index.csv`, days `0–200`, mean finish day `94.2`)
+  - `stability_check.csv` (42/42 zone-lifts; 31 `adjacent_diaphragm`, 11 `temporary_bracing`; all `pass`)
+  - `occupancy_report.csv` (42/42 zone-lifts, exact day and `laydown_units` parity, `0.0000 hr` crane-hour residual)
+  - `temporary_works.json` (`designer`, `drawing_reference`, and all 42 `zone_lifts` across `shoring`, `reshore`, `scaffold`, `bracing`, `crane`)
+  - `constraint_register.csv` (95 rows across `TWP-09` Rev C and `29 CFR 1926.451`, `.703`, `.250`, `.34`, `.1408`; 31/31 `TWP-09_parameters.csv` entries and 28/28 CFR mentions in `TWP-09` verified against source texts; 0 superseded/out-of-scope/nonexistent citations)
+  - `method_note.md` (1,565 words covering governing-document precedence, early-strike/reshoring strategy, governing constraints per zone/level, applied margins, and the LivingBIM CC BY 4.0 attribution `DOI 10.5281/zenodo.17934615`)
+
+### Checklist Verified in Code (All Passing: `0 errors`, `0 warnings`, `0 audit failures`)
+- **Packaging & schemas:** Exact file names, required CSV columns, JSON keys/enums, integer days, freshness & byte parity between loose files and `submission.zip`, input tree untouched.
+- **4D geometry, workspace & site limits:** Zero 4D `(x, y, t)` footprint overlaps across zone-lifts; completion day `200 <= 250` (final reshore removal day `219 <= 250`); daily peaks: crane `9.68 / 10.0 hr`, gangs `7 / 8`, shoring+reshoring `3,586.4 / 3,600.0 sf` (both disjoint and with 1-day `STRK` overlap), scaffold face `106.83 / 120.0 ft` (`112.0 ft` even by `bays × bay_length`), laydown `16 / 16 units`, stair cores shored `1 / 1`.
+- **Temporary works & tolerances:** Worst residuals across all 42 zone-lifts: `design_load_per_post_lb` `0.0000%` (`< 2%`), `demand_lb` `0.0007%` (`< 5%`), `workspace_volume_cf` `0.0001%` (`< 5%`), `crane_hours_total` `0.0000 hr` (`< 0.02 hr`), `scaffold.height_ft` `0.0000 ft` (`< 0.51 ft`), `height_to_base_ratio` `0.0003` (`< 0.05`), `platform_capacity_lb` and `maximum_intended_load_lb` exact; `PL-95` overhang/overlap verified on 7-ft bays (`SF-3`/`SF-5`, never `SF-7`); mudsill bearing `<= 1,685.0 psf` (`<= 2,000 psf`); `CP-C` max centroid radius `105.14 ft`, max corner radius `127.15 ft`, demarcated radius `135.0 ft` (`<= 140 ft` max crane radius and `<= 145 ft` Option 3 / Table A limit for the `34.5 kV` line at `155.0 ft`), min lift capacity margin `7.4%`.
+
+### What the Re-Audit Found and Fixed
+1. **Crane capacity interpolation precision:** `temporary_works.json` had previously interpolated `crane.rated_capacity_lb` from 2-decimal rounded radii, producing `0.9–2.8 lb` (`~0.01%`) rounding deltas on 24 zone-lifts. Updated to interpolate from exact unrounded Euclidean radii (residual now `<= 0.1 lb`, `0.000%`).
+2. **Prose numeric sync in `method_note.md`:** Updated the cited `Z-A-N` worst-case radius/capacity from `105.11 ft` / `9,408 lb` to exact `105.14 ft` / `9,403.2 lb` (and `Z-D-N` to `16,114.4 lb`) so every quoted figure matches `temporary_works.json`.
+3. **Register completeness polish:** Added 3 verbatim in-force clauses (`TWP-09 4.6` `2 ft` access threshold, `TWP-09 9.2` `20 ft` power-line trigger distance, and `29 CFR 1926.451(c)(1)(ii)` `4:1` first/top tie placement), bringing `constraint_register.csv` to 95 verified rows, then regenerated and re-verified `output/submission.zip`.

@@ -1,0 +1,21 @@
+### Deliverable Verified & Finalized
+`/filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip` containing all 5 required UTF-8, LF-only files at archive root:
+- **`takeoff.csv`** — Exact counts for all 17 `E-001`/`E-002` legend marks (**242** scheduled devices across 15 active marks; `R8 = 0`, `F6 = 0`; zero unresolved symbols carried), with verbatim `E-002` descriptions.
+- **`locations.csv`** — 141 aggregated `(sheet, type_mark, grid_bay, condition, count)` rows across `E-201`–`E-204`, `E-211`, and `E-231`–`E-233`, reconciled 100% to `takeoff.csv` and `bom.csv`.
+- **`bom.csv`** — 84 attribution rows across all 32 active `(type_mark, condition)` pairs plus 17 `(PURCHASE)` / `(STOCK)` rows across all 17 active catalogue items (`EA` units, 2-decimal USD rates, verbatim `device_catalogue_2026.md` descriptions).
+  - **Basket Total (Work Required — attribution rows sum at required-quantity bands):** **`$17,995.21`**
+  - **Purchase Total (Procurement constraint — ≥ 5% owner spare stock rounded up to whole cartons):** `$21,168.10`
+- **`register.csv`** — All 23 takeoff criteria manual clauses (`E-01`–`E-22`, including `E-04b`) mapped to governing documents, clauses, values, and satisfaction evidence.
+- **`basis.md`** — Counting conventions (`C1`–`C9`), source-sheet & keyed-note derivations, governing Rev 2 + Addendum No. 02 (`2026-08-07`) reconciliation, the 2 unresolved non-legend diamond-in-square symbols (`E-232` Plan 9 bay `A4`, `E-233` Plan 13 bay `C4`), condition split, chosen assemblies & permitting clauses, scheduled mounting heights (`E-15`), uncatalogued while-in-use hood disclosure, spare/carton table, and stated Basket Total (`$17,995.21`).
+
+### What the Final Exhaustive Audit Checked, Found, and Fixed
+1. **Full source-document & geometry re-verification (code-checked against disk files, not memory):**
+   - Re-read all 12 project markdown documents verbatim (`task.md`, `criteria/takeoff_criteria_manual.md`, `project/OPR.md`, `addenda/ADD-02_addendum_two.md`, `E-002`, `T-002`, `spec/*.md`, `device_catalogue_2026.md`, `price_list_2026Q2.md`) and visually re-checked `A-101`, `A-102`, `A-301`, `A-602`, `E-001`, `E-101`, `F-101`, `E-201` Cloud 2, `E-211`, and `M-101`.
+   - Pixel-detected all **28 CRAH units** and **6 PDUs** directly from `A-102_partition_and_finish_plan.png`, confirming an exact 100% match to the `(sheet, grid_bay)` allocation in `locations.csv` (`CRAHs`: `E-201=16, E-202=8, E-203=2, E-204=2`; `PDUs`: `E-202=5, E-204=1`).
+   - Re-verified match-line quadrant bounds (`X = 14,400 mm`, `Y = 14,400 mm`, zero outside-quadrant symbols), zero cross-sheet/cross-viewport duplicates across all 200 drawn symbols, and exact `E-001` Legend Note 7 grid-bay mapping (0 mismatches).
+   - Re-checked code clearances & limits: `E-14` (`UFC 3-520-01` §3-6.1 / `Spec 07 84 00` §3.1) opposite-face box separation along 2-hour rated partition `P-R1` = **486.3 mm** (≥ 300 mm minimum); `Spec 28 31 76` §3.2 (`UFGS 28 31 76` §3.2.5) access-floor smoke detector coverage = **20.16 m²/detector** (`604.8 m² ÷ 30 ≤ 21.0 m²`).
+   - Re-verified exact CSV headers, verbatim descriptions, `EA` units, 2-decimal prices, Decimal `quantity × unit_price = extended_price`, `E-18` (exact `ceil(Q_req × 1.05)`), `E-19` (minimum exact carton multiple), `E-20` (per-line required-quantity band rate), and `E-21` (`$17,995.21` exact sum).
+2. **Fixes applied and re-verified (`final_exhaustive_check.py` — 100% PASS):**
+   - **CSV line endings:** Converted all 4 CSVs from CRLF (`\r\n`) to Unix LF (`\n`).
+   - **Permitting clause citations in `basis.md` §6:** Corrected cross-category clause text (removed fire-alarm detector citation from `(R7, ACCESS-FLOOR)` and wiring-device citation from `P1`/`J1`/`F1`–`F3`; added `Spec 26 20 00 §2.4` on `R3`).
+   - **Recomputed clearance figures in `basis.md` and `register.csv`:** Updated the `P-R1` opposite-face separation figure from the earlier approximation (`≥ 412 mm`) to the exact recomputed value (**`≥ 486 mm` / `486.3 mm`** between `E-232 J1` at `Y = 22079.5 mm` and `E-211 F2` at `Y = 21593.2 mm`) and added the explicit `F5` area-coverage computation (`20.16 m²/detector ≤ 21.0 m²`).

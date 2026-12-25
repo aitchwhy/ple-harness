@@ -1,0 +1,14 @@
+### Deliverable
+- **`/filesystem/CFDME-2025-041_resolution_note_revA.docx`** (4-page peer-review technical note for Marguerite Falk, PE, AZ PE #42798, addressing Checklist Item 4 on file-server records only with no new CFD runs).
+
+### Verification Audit — What Was Checked, Found, and Fixed
+I re-parsed every governing firm standard (`QA Verification Standard rev 3`, `Modeling Standards — Fire & Buoyant Flows rev 4`, `Units and Conversions SOP rev 2`) and project artifact (`three_grid_study_outputs.txt`, `log.snappyHexMesh_20251009.txt`, `log.solve_20251009_attempt3.txt`, `site_met_avra_valley_2015-2024.csv`, `windload_basis_memo.pdf`, `Phase1_report_revB.docx`, `scoping_memo_20251008.docx`, `peer_review_checklist.docx`, `SOW_signed_20251008.pdf`, and `Ops/CFDME-2025-041_budget_tracker.xlsx`), recomputed every geometric, plume-scale, and moist-air thermodynamic number from scratch, parsed the `.docx` programmatically, and visually inspected all four re-rendered pages.
+
+**Issues found and fixed:**
+1. **Moist-air site density upper bound:** Recomputing Avra Valley moist air at $750\text{ m}$ ISA ($P_\infty = 92.63\text{ kPa}$) across the $35\text{--}42\,^\circ\text{C}$, $10\text{--}25\%$ RH envelope gave $\rho_\infty = 1.0154\text{--}1.0448\text{ kg/m}^3$ ($1.047\text{ kg/m}^3$ was dry $0\%$ RH air). Updated both Executive Summary and §4.1 to **`1.015–1.045 kg/m³`** and updated Table 2's $42.0\,^\circ\text{C}$ / $10\%$ RH specific heat from `1011.5` to exact **`1011.4 J/(kg·K)`** (and aligned Executive Summary sea-level pressure to **`101.32 kPa`**).
+2. **Verbatim standard quote (§5):** Fixed a spliced quotation in §2.1 to quote QA Verification Standard rev 3 §5 verbatim (`"Both are preferred; either alone is acceptable."`).
+3. **Exact file-server wording & path citations:** Replaced `"AWS cloud burst"` with the exact wording from `three_grid_study_outputs.txt` (**`borrego + cloud burst`**) and expanded `(budget_tracker.xlsx)` to the full project path **`(Ops/CFDME-2025-041_budget_tracker.xlsx)`**.
+4. **Units SOP rev 2 strictness:** Added explicit **`cells`** labels to the zone-volume cell-count products in §1.2 and explicit **`dimensionless`** labels to every inline $D^*/\Delta x$ band and ratio (`5 to 10`, `7.7–9.7`, `7.5–7.8`).
+5. **Typography line-break defect:** Fixed a line break that split `2.2 × 10⁻` / `³ s` across two lines on Page 2 by switching to a non-breaking mathematical minus (`−`) and non-breaking spaces (`2.2 × 10⁻³ s (2.2 ms)`).
+
+Re-running the programmatic check suite and re-inspecting all four LibreOffice-rendered pages confirmed **all checks pass (9/9)** with clean 4-page pagination and no remaining numerical, citation, unit, or layout defects.

@@ -1,0 +1,19 @@
+Completed a full zero-trust audit of all deliverables against every requirement, constraint, and drawing sheet (`A-101`, `A-301`, `A-601`, `A-602`, `M-101`, `E-101`, `F-101`).
+
+### Deliverables
+- **`output/solution.py`** — Self-contained, deterministic IFC4 generator (`ifcopenshell==0.8.4` + `numpy` + stdlib only, no PNG/network access, ~2.9 s runtime; writes IFC4 to `sys.argv[1]`, defaulting to `output/model.ifc`, plus `reconciliation.json` alongside it).
+- **`output/model.ifc`** — Validated IFC4 model (447.6 KB, 269 geometric products across all background coordination elements and the 15 coordinated MEP route segments).
+- **`output/reconciliation.json`** — Structured reconciliation log of extracted numeric dimensions, clearances, and spacing notes across all seven sheets and how each was applied.
+
+### What the Final Audit Checked
+- **Drawing & background fidelity (re-verified directly against all 7 PNGs and recomputed from IFC geometry)**:
+  - `27,000 × 21,000 mm` hall, `35 mm` access floor panel (`Z = [-35, 0]`), `6` structural columns (`600 × 600 × 3600` on `{8400, 16800, 25200} × {8400, 16800}`).
+  - `128` racks (`119` C1 `600×1200×2000` + `9` N1 `800×1200×2000`, `IfcFurniture`/`USERDEFINED`/`"Rack"`), all 6 rows matching `A-601` quantities, Y-centrelines, first/last tile addresses, and footprint-centre N/S facing rotation matrices.
+  - `22` CRAHs (`4` perimeter `1200×900×2000` at `B01, P01, AC01, AQ01` + `18` in-row `600×1200×2000`), `6` PDUs (`762×813×1959` at `AJ05, AK10, AJ14, AK19, AJ23, AK28`, East wall to `PDU-06` = `4238.0 mm`), `4` containment roof panels (`1400 W × [2000, 2055.5]`) + `8` end doors (`60 × 1400 × 2055.5`), and `79` sprinklers (`63` ceiling at `Z = 3574.6` including pixel-verified `60 mm` column relocations at `(16440, 16500)` and `(25500, 16440)`, plus `16` in-aisle at `Z = 1890.0`).
+- **Schema & modelling contract**: IFC4, `express_rules=True` (`0` errors), `MILLIMETRES` length units, `IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey → IfcSpace` hierarchy, 2D profile points only (`0` violations across all 269 profiles), and `Pset_DCM_*` sets on all elements.
+- **Clashes**: `0` clashes across all 269 solids under `ifcopenshell.geom.tree.clash_intersection_many(tol=2mm)`, `clash_collision_many(allow_touching=False)`, and all-pairs exact AABB overlap `> 0.05 mm` (including ASTM C585 `168.3 mm` jacketed CHW pipe OD).
+- **Connectivity & routing efficiency (`214.64 m` total)**: `CT-1` (`63.77 m`, plenum `Z ∈ [-327, -73]`), `BW-1` (`62.37 m`, overhead `Z ∈ [2880, 3027]`), and `CHW-1` (`88.50 m`, overhead `Z ∈ [2630, 2798.3]`) — each is 1 connected axis-aligned network reaching `(0, 9900)` (`0.00 mm`), serving `≥ 90.0%` of every rack row, with CHW reaching all 22 CRAHs (`≤ 1423.7 mm` 2D / `≤ 2164.3 mm` 3D centroid, vs `2500 mm` limit).
+- **Code compliance**: overhead headroom `2630.1 mm ≥ 2600 mm`; plenum tray `38 mm ≥ 20 mm` clear under floor panel; ceiling sprinkler clearance `547.6 mm ≥ 460 mm` (and `≥ 450 mm` NFPA 13); max overhead width `168.3 mm ≤ 1200 mm` and 4 in-aisle heads under every `1400 mm` containment roof; tray–busway separation `2953.0 mm ≥ 300 mm`; `0` CHW intrusions in the `1800 mm` dedicated space above any PDU (`≥ 415.9 mm` horizontal clearance); `0` obstructions in `900 mm` PDU front working spaces.
+
+### What the Check Found and Fixed
+- **Non-deterministic `IfcUnitAssignment.Units` ordering**: Testing across separate invocations caught that `ifcopenshell.api.run("unit.assign_unit")` emits `IfcUnitAssignment.Units` in Python `set` order, causing byte-level diffs across different `PYTHONHASHSEED` values. Fixed in `output/solution.py` by sorting `IfcUnitAssignment.Units` by entity ID (alongside canonical relationship sorting and fixed STEP header metadata). Re-ran the full audit across 5 distinct `PYTHONHASHSEED` values (`0, 1, 42, 123, 999`) — all checks passed with **0 failures** and identical SHA-256 (`88da9dcf61b8b47f...`).

@@ -1,0 +1,14 @@
+### Deliverable
+
+- **`submission/model.ifc`** (11,032 bytes, 175 lines, pure ASCII ISO-10303-21 IFC4 STEP file, SI metres): contains 1 `IfcProject`, 1 `IfcSite` (`SITE_p6_002`), 7 extruded-solid `IfcBuilding` entities (`DH_P1`, `DH_P2`, `SUB`, `CTP`, `GEN`, `BRM`, `RET`) with `IfcBuildingStorey` entities and `DCD_Layout` property sets, and the `DCD_Networks` JSON payload (2 connected road segments, 3 MV power lines, 9 graph nodes, 8 typed edges) on `IfcSite`.
+
+### Independent Audit Findings & Fix
+
+Ran a standalone audit script directly against `submission/model.ifc` checking all IFC4/STEP file gates, per-building extraction and semantic gates (v1.1 storeys, elevations, `GrossFloorAreaM2`, no `BoundingBox`), `DCD_Networks` schema, and every binding clause of `brief_document` + Schedules B/C + Addendum A at both **Phase 1 standalone** and **Phase 2 full build-out**:
+
+- **Found & fixed**: `MV_P2` (`SUB` → `DH_P2`) originally ran from `(203.5, 216.0)` to `(164.5, 220.0)` (length **39.20 m**), which was 0.80 m shorter than the 40.00 m polygon-to-polygon distance between `SUB` (`x = 204`) and `DH_P2` (`x = 164`) due to the 0.5 m exterior standoff at each end. Adjusted `MV_P2`'s endpoint at `DH_P2` to `(164.5, 232.0)`, raising `MV_P2` length to **42.15 m** (≥ 40.00 m) while keeping 0.5 m exterior clearance (zero building overlap).
+- **Re-verified (53/53 checks passed, 0 failures)**:
+  - IFC/Semantic gates: 166 valid IFC4 entities, 43 unique valid IFC64 GUIDs, 0 dangling refs, strict STEP reals, SI `METRE`, positive volumes, simple CCW footprints, exact storey elevations & GFA (`DH_P1`: 9,240 m², `DH_P2`: 9,180 m², f2f 4.5 m), `RET` extruded in `[-0.3, 0.0]` (`max Z = 0.0`).
+  - Geometry & clearances: non-exempt setbacks ≥ 20.00 m (≥ 18 m); lot coverage 13.05% (≤ 15.1%); building pairwise clearance ≥ 4.00 m; `WET1` ≥ 10.00 m (bld) / ≥ 26.67 m (road edge); `WET2` ≥ 10.35 m (bld) / ≥ 9.75 m (road edge); `GEN` hazard separation ≥ 30.53 m (≥ 28 m); 1 south curb cut, continuous roads, max apparatus access 14.04 m (≤ 18 m), min road-edge-to-building clearance 3.48 m; `RET` = 2,250 m² (≥ 1,618.6 m² required).
+  - 3D Noise & screening: Phase 1 R1 = 36.47 dB / R2 = 39.18 dB; Phase 2 R1 = 37.02 dB / R2 = 39.20 dB (≤ 42.35 dB(A)); all `GEN` sightlines from R1/R2 blocked by Phase 1 `BRM` with ≥ +5.03 m vertical margin.
+  - MV plausibility & design-to-cost: every individual MV cable ≥ polygon-to-polygon distance (`MV_UTIL` 77.01 m, `MV_P1` 137.93 m, `MV_P2` 42.15 m), total MV ≥ both max centroid straight-line (194.77 m) and sum of polygon distances; Phase 1 cost **299.77** (≤ 314), full build-out cost **350.66** (≤ 473; reference 454.7).

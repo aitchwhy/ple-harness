@@ -1,0 +1,28 @@
+### Deliverable Completed
+
+- **File:** `/filesystem/Thelbridge_Verification_Memo_Item051_BlockC.docx` (8 pages, 238,095 bytes)
+- **Format & Header:** Built directly on `/filesystem/Thelbridge_Verification_Memo_TEMPLATE_v1.docx`, preserving its letterhead, header/signature rules, and all five required numbered sections (`1. PURPOSE`, `2. DOCUMENTS REVIEWED`, `3. BASIS OF REVIEW`, `4. FINDINGS`, `5. CONCLUSION AND RECOMMENDATION`).
+- **Addressing:** **From:** Rahul Nimkar, Geotechnical Reviewer; **To:** Adrian Vance, Project Engineer; **Cc:** Rachel Marlbeck, University Program Director (dated `07/15/2026`, ahead of the `07/20/2026` due date and `07/22/2026` Level-3 concrete placement hold-point).
+
+### Key Technical Determination & Deliverables Required for Closure
+
+- **Disposition:** **`NOT VERIFIED`** (**Register Status:** `Open` — cannot be closed by `07/20/2026`).
+- **Summary of Findings:**
+  - `CB-GEO-007 Rev.0` (`09/30/2025`) left `Sheet 4 Consolidation` entirely blank despite transcribing all governing Vantree ASTM D2435 parameters on `Sheet 5 Inputs`.
+  - Independent 1D primary consolidation verification on Stratum 2 CL clay (`B-09`, El. `738.0` to `720.0`, $H = 18.0\text{ ft}$, $C_c = 0.28$, $C_r = 0.045$, $e_0 = 0.92$, $\sigma'_0 = 1,850\text{ psf}$, $\sigma'_p = 1,900\text{ psf}$, $\Delta\sigma = 900\text{ psf}$) yields **$S_c = 5.12\text{ in}$** (two-branch) to **$5.42\text{ in}$** (NC single-branch), or **$6.02\text{–}6.32\text{ in}$ total** including `CB-GEO-007` Sheet 3 immediate settlement ($S_i = 0.90\text{ in}$) — exceeding `Spec 31 20 00 Art. 3.6.A` (`1.0 in` max total) five- to sixfold (and still failing at `3.95–4.26 in` under sustained dead load alone).
+  - Independent 3D Boussinesq/Newmark footing superposition projects `1.44–1.55 in / 24 ft` (`1.80–1.94 in / 30 ft`) differential consolidation at El. `740.5` (`1.10–1.23 in / 24 ft` at El. `746.0`), plus a ~5–6 in differential hazard across the monolithic Block B (48 driven piles) / Block C shared podium bay (`S-310 Rev.4`), exceeding the `0.5 in / 30 ft` (`1/720`) tolerance.
+  - Field monitoring (`SM-BLKC-2026-Rev14.xlsx`, Rounds 1–15 through `06/26/2026`) confirms active, accelerating virgin clay consolidation (`-0.61 in` at `MP-7`, rate increased 2.3× to `-0.07 in / 14 days = -0.005 in/day`, linearly projecting breach of `1.00 in` by `~09/12/2026`, with Round 16 due `07/10/2026` overdue), consistent with Terzaghi double-drained time-rate analysis ($t_{50} = 390\text{ days} / 1.07\text{ yr}$; $t_{90} = 1,679\text{ days} / 4.60\text{ yr}$).
+- **Hold-Point Action & Required Deliverables (`Table 5-1`):** Triggers `Spec 31 20 00 Art. 3.6.B` requiring written notification to the EOR and stopping all additional load on Block C (withholding release of the `07/22/2026` Level-3 placement over Block C or any bay transferring load to Block C), and assigns seven specific closure deliverables across **Gregory Nash, PE** (Calloway Braddock Structural Engineers, LLC), **Alden Roscombe, PE** (Kelbrook Geotechnical, Inc.), **Steven Kendrow / Marcus Whitfield / Dennis Halloran, PLS** (Rowan Bay Constructors, Inc.), and **Talia Brennard, PE** (Vantree Materials Testing, LLC).
+
+### Verification Audit — Issues Caught and Fixed
+
+A programmatic and visual end-to-end audit verified every number, citation, formatting convention, table width, and rendered page against raw project files, catching and fixing eight specific issues before final sign-off:
+
+1. **`S-101 Rev.4` Block C Footing Count:** Verified via PDF vector geometry and direct drawing inspection that `S-101 Rev.4` plots **30** Block C footings across Grids `B–L` (10 rows, omitting `I`) × `6–8` (3 columns), correcting an earlier count of `27`.
+2. **`Geotech_Index_Test_Data.xlsx` (`SUMMARY` & `INDEX TESTS`) Citation:** Corrected Finding 4.2 to cite the exact CL index-test summary values (`γ = 120 pcf`, `LL = 40–41`, `PI = 21`, `G_s = 2.72`, `w = 24–28%`) distinctly from the D2435 consolidation bench values in `VMT-2025-0109-CON`.
+3. **Exact `CB-GEO-007` Sheet Names & Row Numbers:** Corrected references to exact workbook tab names and rows (`Sheet 2 INPUT` Rows 12 & 40, `Sheet 3 Schmertmann`, `Sheet 4 Consolidation` Rows 7–15, and `Sheet 5 Inputs` Row 19), and added the Sheet 3 Row 53 modulus contradiction (`E_u = 150 tsf > E_s = 130 tsf` vs. "softer" note).
+4. **Exact Printed Page Citations:** Corrected printed report page numbers in `KGI-2024-0417 Rev.2` (§5.2 `p. 11`, Table 6-1 `p. 12`, §6.3 `p. 13`, §9.1 `p. 16`, §9.6 `p. 19`) and `CB-DBM-001 Rev.2` (§6.4 `p. 7`).
+5. **Strict `MM/DD/YYYY` Date Convention:** Replaced all abbreviated numeric dates in `Table 4-2`, prose, and `Figure 4-1` (`07/20`, `~09/12/26`, `06/26`, `12/2025`, `01–02/2026`, `06/05`, `07/22`) with full `MM/DD/YYYY` dates or spelled-out month names (`0` non-conforming numeric dates remaining).
+6. **Strict One-Decimal-Foot Elevation Convention:** Corrected `El. 735.25` in `Table 4-3` to `El. 735.3` (`37/37` elevation citations compliant).
+7. **Figure 4-1 Callout Clearance:** Visual inspection caught the lengthened `0.61 in (06/26/2026)` label clipping the legend box; re-laid it as a white-backed two-line callout cleanly clear of the legend and verified visually on rendered Page 5.
+8. **Layout, Pagination & Overlap Checks:** Increased table-header line spacing (`1.18`) and trimmed `Table 5-1` vertical cell padding (`18 twips`) to preserve a balanced **8-page** document (`91%–100%` fill across all 8 pages, `0` forbidden `approv*` words, `7/7` tables within `6.74 in` printable width, `0` out-of-bounds blocks, and `0` inter-line/cell overlaps; **26/26 programmatic audit checks passing**).

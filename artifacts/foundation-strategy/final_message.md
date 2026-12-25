@@ -1,0 +1,21 @@
+I completed an independent, zero-dependency verification of `/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip` against the task instruction and raw source files in `project/` (NOAA AFI tables, laboratory Excel workbook, structural base reactions CSV, DXF column grid, bid schedule, owner templates, BIM parameter standard, and criteria PDFs).
+
+### What Was Delivered and Where
+- **`/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip`** (`45,267` bytes; `< 25 MB`, `< 200` files) containing the exact six required files at the archive root:
+  1. `foundation_geometry.json` (`25,054` B)
+  2. `ground_improvement_plan.json` (`921` B)
+  3. `foundation_schedule.xlsx` (`8,769` B, on owner template)
+  4. `foundation_feasibility_matrix.md` (`29,967` B)
+  5. `constraint_register.xlsx` (`18,243` B, on owner template, `82 <= 96` rows)
+  6. `design_basis.md` (`24,876` B, opening with the required fenced ```` ```json ```` block)
+
+### Verification Results — What Was Checked, Found, and Confirmed
+1. **Archive, BIM Schema & Schedule Conformance:** Verified exact 6 root files, zero `null` values, all 36 foundations on the 3-in grid (`h >= 12 in`, `45–48 in <= 180 in`), whole-foot pier depths, and 100% 1:1 equality with `foundation_schedule.xlsx` (`36` rows, intact owner template sheets/headers).
+2. **Frost, Sulfate & Concrete Durability (re-read from raw source files):** Confirmed NOAA `1981–2010` station `USC00444909` 100-yr AFI = `556 °F-days` (`> 500` → `42 in` frost depth; superseded `1951–1980` = `416 °F-days`), exact Stratum I `SO4` values (`0.14, 0.23, 0.07, 0.11, 0.05, 0.26%`), `UFC 3-220-01` Table 2-3 bearing factors of safety (`3.5 / 3.5 / 3.5 / 3.0 / 2.5 / 3.5`), and most-restrictive `UFGS 03 30 00` concrete mixes (`4000 / 4500 / 4000 / 4000 / 5000 / 4500 psi`, `w/cm <= 0.50 / 0.45 / 0.50 / 0.50 / 0.40 / 0.45`).
+3. **Zero-Dependency Geotechnical, Structural & Cost Recomputation:**
+   - **Bearing & Groundwater:** Verified `q_net <= q_allow_net` on all 36 units (Brinch Hansen `UFC 3-220-20 Eq. 5-14` as least of Hansen/Meyerhof/Vesic; groundwater adjustment applied; presumptive `3,000 psf` rejected), and confirmed `-3 in` plan-width perturbation violates `BEARING` on all 6 pads (`max q_net/q_allow = 99.5–99.9% >= 80%`).
+   - **Settlement & Angular Distortion:** Confirmed `s_tot <= 1.000 in` and exact angular distortion `<= 1/500 = 0.00200` on all 30 adjacent bays under **both** soffit-origin and pier-tip-origin 2V:1H lower-zone spreading.
+   - **Pier 2D Geometry & Clearances:** Constructed explicit 2D pier center coordinates for all 24 improved footings and verified zero overhang (`edge_clr >= 0.000 ft`), zero overlap, and `>= 1.000 ft` clear spacing (`>= 3.500 ft` c-t-c) on every unit (`0.332 <= Ra <= 0.386`, `q_g <= 14,376 psf <= 18,000 psf`, `8–10 ft` whole-foot depth).
+   - **Shear-Wall (`W1`) Stability & Structural Concrete:** Confirmed `sliding_fs = 2.54–2.70 >= 2.0` (base friction only, within `1.20x` of zero-self-weight friction), `eccentricity_in = 6.40 in <= B/6`, `uplift_fs = 3.01–3.19 >= 2.0`, ACI 318 one-way/two-way shear (`phi_v = 0.75`) and flexure (`phi_f = 0.90`), bar clear spacing, exact `A_bar/(s*h) == reinforcement_ratio` (`0` mismatches across all 36 footings), and thick-footing detailing (`UFC 3-220-01 2-4.7.7` / `UFC 3-301-01 1808.8.2.1`) on the 5 footings with `h > 36 in`.
+   - **Exact Cost Reconciliation:** Independently repriced campus total = **`$442,189.52`** (`2` rigs, `$80,000` mobilisation, `RIG-1: [CR-P1, CR-P2]`, `RIG-2: [CR-P4, CR-P6]`, `SPREAD` on `CR-P3` & `CR-P5`) vs. reported **`$442,189.52`** (`$0.00` discrepancy).
+4. **Constraint Register & Narrative Hygiene:** Confirmed `82` rows (`74` live + `8` rejected marked `SET ASIDE`), `0` missing files, `0` live-cited cancelled/superseded documents, and full consistency between `design_basis.md`, `foundation_feasibility_matrix.md`, and the JSON/XLSX deliverables. No deliverable defects were found during the final verification pass, so the verified archive on disk remains the final submission.

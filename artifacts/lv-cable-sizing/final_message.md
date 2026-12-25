@@ -1,0 +1,25 @@
+### Final Delivery
+
+Delivered to `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip` (**49,921 bytes**, 5 top-level files):
+* `wire_schedule.csv` — 32 circuits, exact 27 required columns
+* `E-621_wire_schedule.dxf` — contract wire schedule sheet (`P-4210`, `E-621`) with title block, abbreviation list, notes, and 32 single-line `TEXT` rows matching `wire_schedule.csv` column order
+* `calc_book.xlsx` — stored-value workbook (zero formulas) with exact 3 sheets: `front_sheet`, `duct_assignment`, `cost_ledger`
+* `design_basis.md` — opening fenced `json` block plus complete engineering narrative
+* `constraint_register.xlsx` — 119 atomic rows with exact 9 required columns
+
+### Requirements Verified Programmatically Against Unzipped Deliverables
+* **Archive & Formatting:** Exact 5 top-level files, size `49.9 KB ≤ 25 MB`, count `5 ≤ 200`, zero Excel formulas across `calc_book.xlsx` and `constraint_register.xlsx`, exact column headers on every CSV/XLSX table.
+* **Circuit Lengths & Routing (`EDS-26 Rev 4 §4.2.4`):** Re-extracted orthogonal polyline runs from `E-611`–`E-616` and vertical rises from `E-618` for all 32 circuits; all 32 `length_ft` values match `ceil(plan + rise + 16)` to the exact foot.
+* **Ampacity, Thermal & Mechanical Limits:** Independently recomputed from raw `NOAA_daily_normals_1991-2020_USW00003145.csv`, `Cascadia_Wire_engineering_data_2026.pdf`, `GEO-4210-T`, `M-501-C`, `E-619`, and `P-4210_equipment_schedule.xlsx`:
+  * Outdoor dry-bulb `42 °C`, roof `46 °C`, earth `27.45 °C` (`27.4464 °C`), `rho_e = 0.60 K·m/W` (rejected native `0.95 K·m/W` logged in its own `front_sheet` row), `rho_c = 0.55 K·m/W`, `S = 1030 W/m²`, `LF = 1.0`.
+  * DB-1 Neher-McGrath (`D1–D10` available, `D11`/`D12` reserved empty): `SE-1 = 6 × 500 kcmil CU` (`2,088.7 A ≥ 2,000 A`, `dT_m = 31.09 K`), `F-10 = 2 × 500 kcmil AL` (`604.5 A ≥ 600 A`, `dT_m = 23.53 K`, thermal buffer `D3, D7` empty). DB-2 (`E1–E3` available, `E4` reserved empty): `F-05 = 3 × 600 kcmil AL` (`dT_m = 1.54 K`, capped at `336 A/set`).
+  * Roof tray `CT-R1` (`N = 18` CCC, `k_t = 1.90`, `dT_s = 14.05 K`): `171.93 A/set`, single-layer OD sum `12.206 in ≤ 16.20 in`.
+  * All 25 interior RSC circuits verified against both Cascadia tabulated ampacities and exact heat-balance physics at `40 °C`/`45 °C` with `60 °C`/`75 °C` termination caps, trade sizes `≥` Cascadia Section 4.4 reference sizes, fill `≤ 21.2% ≤ 40%`, jam ratios `≥ 4.25` (outside `[2.8, 3.2]`), terminal lug sizes and set counts within `P-4210_equipment_schedule.xlsx`, `≤ 6` parallel sets (`≥ 1/0 AWG`), minimum `#12 AWG`, AL only `≥ #4 AWG`, and exactly `5` distinct phase sizes `> #1 AWG`.
+* **Voltage Drop & EGC (`UFC 3-501-01 §3-2.7`, `EDS-26 §5.6–§5.7`):** Independently recomputed all 32 circuits from `T-1` secondary lugs (`480 V`, no tap credit, no reset at `K-13` or `DP-3`); all feeder chains `≤ 2.777% ≤ 3.0%`, all individual branch circuits `≤ 2.347% ≤ 3.0%`, all non-fire-pump total loads `≤ 4.928% ≤ 5.0%`, fire pump `F-03` at `1.34%` running (`≤ 5%`) and `3.12%` worst-case LRA (`≤ 15%`). All 32 copper EGCs verified against NFPA 70 Table 250.122 and `250.122(B)` proportional circular-mil upsizing (10 upsized circuits).
+* **DXF Geometry & Parsing (`E-621_wire_schedule.dxf`):** Verified `P-4210`, `E-621`, abbreviation list, all 32 circuit rows parsing cleanly into 27 columns matching `wire_schedule.csv`, and ran an explicit 2D bounding-box check across all 54 `TEXT` entities confirming **0 overlaps** and 100% containment inside the sheet border.
+* **Cost Reconciliation:** Recomputed from raw `Cascadia_Wire_price_list_2026.csv` and `P-4210_unit_price_book_2026.xlsx`: `40,888 ft ≥ 38,000 ft` (`-6%` break applied), **`$96,999.40` material + `$53,669.63` labor = `$150,669.03` total**, matching `calc_book.xlsx` (`front_sheet` and `cost_ledger`) and `design_basis.md` to `$0.00`.
+
+### Issues Found and Fixed During This Final Audit
+1. **Unambiguous `cost_ledger` line structure (`calc_book.xlsx` & `design_basis.md`):** Previously `cost_ledger` split conductors across three rows and labeled terminations `"Conductor terminations (AL/CU compression)"`, causing four different rows to match `"conductor"`. Consolidated `cost_ledger` into four clean, mutually exclusive lines (`Conductors`, `Campus quantity break`, `Terminations`, `Raceway`) plus `Total`, while preserving the Cu/Al/EGC sub-breakdown in `design_basis.md` prose.
+2. **Strict single-requirement atomicity in `constraint_register.xlsx`:** Split four multi-requirement/multi-value rows (`EDS-26 6.2` cover depths, `EDS-26 5.4` `alpha_s`/`h`, `NFPA 70 Art. 310` supervision vs. `1/0` parallel min, `NFPA 70 Art. 695` `15%` LRA vs. `5%` FLA), removed a slash-separated value on `REQ-107`, and added `UFC 3-501-01 3-2.7.4.6` (power factor basis, `REQ-113`), bringing the register to **119 strictly atomic rows**.
+3. **Final re-verification:** Rebuilt `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip` and re-ran the full automated audit script — **0 failures, 0 warnings**.
