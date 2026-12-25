@@ -170,3 +170,21 @@ hermes-plain	heat-rejection-life-cycle-cost	0.385714	-	8.43			attempt1
 hermes-checker	roof-deck-design	0.328571	-	12.92			attempt1
 hermes-checker	mv-conveyance-study	0.346874	-	18.28			attempt1
 hermes-checker	heat-rejection-life-cycle-cost	0.385714	-	11.33			attempt1
+routing-old-4	data-hall-mep-routing-offset	0.0	-	5.21	2	0	attempt1
+routing-old-5	data-hall-mep-routing-offset	0.8848167539267016	-	5.89	6	0	attempt1
+routing-old-6	data-hall-mep-routing-offset	0.0	-	5.74	2	0	attempt1
+routing-old-7	data-hall-mep-routing-offset	0.9636363636363636	-	4.91	2	0	attempt1
+routing-new-4	data-hall-mep-routing-offset	0.0	-	4.39	0	0	attempt1
+routing-new-5	data-hall-mep-routing-offset	0.0	-	5.1	4	0	attempt1
+routing-new-6	data-hall-mep-routing-offset	0.9636871508379888	-	4.48	0	0	attempt1
+routing-new-7	data-hall-mep-routing-offset	0.0	-	4.52	2	0	attempt1
+neon-repair-test-fbd7217	landscape-sheet-revision	1.0	-	8.56	16	0	attempt1
+neon-stopped-52867ce	data-center-site-model	1.0	-	3.42	0	0	attempt1
+neon-stopped-52867ce	data-hall-mep-routing-offset	0.9610027855153204	-	4.49	2	0	attempt1
+neon-stopped-52867ce	data-hall-mep-routing	0.9169675090252708	-	5.09	2	0	attempt1
+hermes-plain-first-try	cooling-water-flush-plan	0.0	-	10.83			attempt1
+hermes-plain-first-try	mv-conveyance-study	0.0	-	0.0			attempt1
+hermes-plain-first-try	roof-deck-design	0.314286	-	7.28			attempt1
+hermes-checker-first-try	cooling-water-flush-plan	0.0	-	11.59			attempt1
+hermes-checker-first-try	mv-conveyance-study	0.07686244789693067	-	0.2			attempt1
+hermes-checker-first-try	roof-deck-design	0.0	-	10.1			attempt1
